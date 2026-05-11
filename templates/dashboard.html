@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Smart Task Manager{% endblock %}
+
+{% block content %}
+
+<!-- Analytics Summary -->
+<section class="analytics-section">
+    <h2 class="section-title">Overview</h2>
+    <div class="analytics-grid" id="analytics-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="stat-total">--</div>
+            <div class="stat-label">Total Tasks</div>
+        </div>
+        <div class="stat-card stat-completed">
+            <div class="stat-value" id="stat-completed">--</div>
+            <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card stat-pending">
+            <div class="stat-value" id="stat-pending">--</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card stat-progress">
+            <div class="stat-value" id="stat-inprogress">--</div>
+            <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-card stat-percent">
+            <div class="stat-value" id="stat-percent">--%</div>
+            <div class="stat-label">Completion Rate</div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-label">Overall Completion</div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-bar" style="width: 0%"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Connection Status -->
+<div class="ws-status" id="ws-status">
+    <span class="ws-dot" id="ws-dot"></span>
+    <span id="ws-label">Connecting...</span>
+</div>
+
+<!-- Add Task Form -->
+<section class="form-section">
+    <h2 class="section-title">Add New Task</h2>
+    <div class="task-form-card">
+        <div class="form-row">
+            <div class="form-group flex-2">
+                <label for="task-title">Title <span class="required">*</span></label>
+                <input type="text" id="task-title" placeholder="What needs to be done?" />
+            </div>
+            <div class="form-group">
+                <label for="task-priority">Priority</label>
+                <select id="task-priority">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="task-status">Status</label>
+                <select id="task-status">
+                    <option value="pending" selected>Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="task-description">Description</label>
+            <textarea id="task-description" rows="2" placeholder="Optional details..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="addTask()">Add Task</button>
+    </div>
+</section>
+
+<!-- Filter Bar -->
+<section class="filter-section">
+    <div class="filter-bar">
+        <span class="filter-label">Filter:</span>
+        <button class="filter-btn active" data-filter="all" onclick="filterTasks('all', this)">All</button>
+        <button class="filter-btn" data-filter="pending" onclick="filterTasks('pending', this)">Pending</button>
+        <button class="filter-btn" data-filter="in_progress" onclick="filterTasks('in_progress', this)">In Progress</button>
+        <button class="filter-btn" data-filter="completed" onclick="filterTasks('completed', this)">Completed</button>
+    </div>
+</section>
+
+<!-- Notifications -->
+<div id="notification-area"></div>
+
+<!-- Task List -->
+<section class="task-section">
+    <h2 class="section-title">Your Tasks</h2>
+    <div id="task-list">
+        <p class="empty-state">Loading tasks...</p>
+    </div>
+</section>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal" style="display:none;">
+    <div class="modal-card">
+        <h3 class="modal-title">Edit Task</h3>
+        <input type="hidden" id="edit-task-id" />
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="edit-title" />
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea id="edit-description" rows="2"></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Priority</label>
+                <select id="edit-priority">
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="edit-status">
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+            <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
